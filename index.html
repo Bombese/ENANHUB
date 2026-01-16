@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENAN HUB | สคริปต์คุณภาพสูงเพื่อความเสถียร</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kanit:wght@200;300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-color: #7c3aed;
+            --brand-light: #a78bfa;
+            --bg-base: #050507;
+            --bg-surface: #0f0f12;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: #9494a3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', 'Kanit', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(to right, var(--brand-color), var(--brand-light));
+            z-index: 1000;
+        }
+
+        #cursor-glow {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(124, 58, 237, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            transform: translate(-50%, -50%);
+        }
+
+        .bg-mesh {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% -20%, rgba(124, 58, 237, 0.15) 0%, transparent 50%);
+            z-index: -2;
+        }
+
+        nav {
+            width: 100%;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-subtle);
+            backdrop-filter: blur(20px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #fff, var(--brand-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 100px;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 24px;
+        }
+
+        .badge .dot {
+            width: 6px;
+            height: 6px;
+            background: #27c93f;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #27c93f;
+        }
+
+        .main-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 80px 24px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 80px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease-out;
+        }
+
+        .hero.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 25px;
+            letter-spacing: -1.5px;
+        }
+
+        .hero-subtext {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 650px;
+            margin: 0 auto 40px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 80px;
+        }
+
+        .feature-card {
+            background: var(--bg-surface);
+            padding: 40px;
+            border-radius: 28px;
+            border: 1px solid var(--border-subtle);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .feature-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(124, 58, 237, 0.4);
+        }
+
+        .icon-box {
+            width: 50px;
+            height: 50px;
+            background: rgba(124, 58, 237, 0.1);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            color: var(--brand-light);
+            border: 1px solid rgba(124, 58, 237, 0.2);
+        }
+
+        .showcase {
+            background: var(--bg-surface);
+            border-radius: 32px;
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 80px;
+            overflow: hidden;
+            opacity: 0;
+            transform: scale(0.98);
+            transition: all 0.8s ease;
+        }
+
+        .showcase.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .img-preview {
+            width: 100%;
+            display: block;
+        }
+
+        .cta-box {
+            text-align: center;
+            padding: 80px 40px;
+            background: radial-gradient(circle at center, rgba(124, 58, 237, 0.08) 0%, transparent 80%);
+            border-radius: 40px;
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 40px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: #fff;
+            color: #000;
+            padding: 18px 36px;
+            border-radius: 16px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.03);
+            background: #f0f0f0;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+        }
+
+        footer {
+            text-align: center;
+            padding: 60px 0;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="progress-bar"></div>
+<div id="cursor-glow"></div>
+<div class="bg-mesh"></div>
+
+<nav>
+    <div class="nav-brand">ENAN HUB</div>
+    <div class="badge" style="margin-bottom: 0;">
+        <div class="dot"></div>
+        System Active
+    </div>
+</nav>
+
+<div class="main-content">
+
+    <section class="hero" id="hero">
+        <span class="badge">Trusted Scripting Platform</span>
+        <h1>พัฒนาเพื่อความเสถียร <br>
+            <span style="color: var(--brand-light)">และใช้งานง่ายที่สุด</span>
+        </h1>
+        <p class="hero-subtext">
+            แหล่งรวมสคริปต์คุณภาพสูงที่ออกแบบมาเพื่อการใช้งานที่ลื่นไหล
+        </p>
+    </section>
+
+    <section class="feature-grid">
+        <div class="feature-card">
+            <div class="icon-box">⚡</div>
+            <h3>ระบบทำงานเสถียร</h3>
+            <p>โค้ดลื่น ไม่กินทรัพยากร</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon-box">🛡️</div>
+            <h3>ปลอดภัย</h3>
+            <p>อัปเดตระบบป้องกันสม่ำเสมอ</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon-box">💬</div>
+            <h3>ซัพพอร์ต</h3>
+            <p>มีทีมงานดูแลผ่าน Discord</p>
+        </div>
+    </section>
+
+    <section class="showcase">
+        <img src="https://i.postimg.cc/dVxST58T/IMG-1370.png"
+             alt="ENAN HUB Preview"
+             class="img-preview">
+    </section>
+
+    <section class="cta-box">
+        <h2 style="font-size: 2.2rem; margin-bottom: 15px;">เริ่มต้นใช้งานกับเราวันนี้</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 35px;">
+            เข้าร่วมชุมชน ENAN HUB ผ่าน Discord
+        </p>
+        <a href="https://discord.gg/AXTKtmUvyf" class="btn-primary">
+            เข้าสู่ Discord Community
+        </a>
+    </section>
+
+</div>
+
+<footer>
+    &copy; 2024 ENAN HUB. All rights reserved.
+</footer>
+
+<script>
+    const glow = document.getElementById('cursor-glow');
+    document.addEventListener('mousemove', e => {
+        glow.style.left = e.clientX + 'px';
+        glow.style.top = e.clientY + 'px';
+    });
+
+    function reveal() {
+        document.querySelectorAll('.hero, .feature-card, .showcase, .cta-box')
+            .forEach(el => {
+                if (el.getBoundingClientRect().top < window.innerHeight - 100) {
+                    el.classList.add('visible');
+                }
+            });
+    }
+
+    window.addEventListener('scroll', () => {
+        let scrolled = document.documentElement.scrollTop /
+            (document.documentElement.scrollHeight - document.documentElement.clientHeight) * 100;
+        document.getElementById("progress-bar").style.width = scrolled + "%";
+        reveal();
+    });
+
+    window.onload = reveal;
+</script>
+
+</body>
+</html>
